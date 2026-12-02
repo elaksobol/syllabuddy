@@ -22,7 +22,7 @@ from pydantic import ValidationError
 
 from .schemas import FlashcardSet, SyllabusExtraction
 
-DEFAULT_MODEL = "gemini-3.8-flash"  # override with GEMINI_MODEL in .env
+DEFAULT_MODEL = "gemini-3.5-flash-lite"  # override with GEMINI_MODEL in .env
 MAX_ATTEMPTS = 5            # tries on the main model (waits ~2s, 4s, 8s, 16s + jitter)
 FALLBACK_ATTEMPTS = 3       # tries on the fallback model, if one is configured
 
