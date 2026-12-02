@@ -1,42 +1,92 @@
 # Syllabuddy
-
-Upload your course syllabi (PDF). Gemini extracts the assignments, dates, attendance policy and
-professor/TA/office-hour info, and Syllabuddy turns that into:
-
-- **Assignment tracker** – due dates, times, class, type, a "completed" checkbox, and a review step for
-  anything Gemini extracted (yellow rows) so a wrong date doesn't slip through
+ 
+Upload your course syllabi (PDF). Gemini extracts the assignments, dates, attendance policy and professor/TA/office-hour info, and Syllabuddy turns that into:
+ 
+- **Assignment tracker** – due dates, times, class, type, a "completed" checkbox, and a review step for anything Gemini extracted (yellow rows) so a wrong date doesn't slip through
 - **Calendar tab** – month view, `.ics` export for Google Calendar, optional Google Calendar embed
 - **Attendance tracker** – a counter per course, compared against the syllabus's attendance policy
 - **Course info pop-ups** – hover a course name to see professor, email, TA, room, office hours
-- **Weekly Sunday email** – what's due this week, a "did any dates change?" check, a flashcards prompt for
-  exams/quizzes that week, and a way to mute it
+- **Weekly Sunday email** – what's due this week, a "did any dates change?" check, a flashcards prompt for exams/quizzes that week, and a way to mute it
 - **Flashcards** – paste class notes for an exam/quiz and Gemini writes study cards
-
+## Requirements
+ 
+- Python 3.10 or newer (check with `python --version`)
+- A Gemini API key (it has to be a Google Gemini key, not OpenAI or Anthropic)
+- A terminal
 ## Setup
-
+ 
+Run these from inside the `syllabuddy` folder (the one that contains `pyproject.toml`).
+ 
+**1. Install the dependencies**
+ 
 ```bash
-uv sync            # or: pip install -e ".[dev]"
-cp .env.example .env   # add GEMINI_API_KEY, GEMINI_MODEL, and SMTP settings
-python -m syllabuddy.app           # http://localhost:5000
+python -m pip install -e ".[dev]"
 ```
-
-## Try the parser alone (like the class starter script)
-
+ 
+ 
+**2. Create your `.env` file**
+ 
 ```bash
-python scripts/parse_cli.py docs/test_syllabi/*.pdf --year 2026 --no-save
+cp .env.example .env
 ```
+ 
+Only do this once. Running it again overwrites `.env` and erases your API key.
+ 
+**3. Add your API key**
+ 
+```bash
+open -e .env
+```
+ 
+This opens the file in TextEdit on a Mac. Any text editor works. Set these lines:
+ 
+```
+GEMINI_API_KEY=your-key-here
+GEMINI_MODEL=gemini-3.5-flash-lite
+APP_URL=http://localhost:5001
+```
+ 
+**4. Run the app**
+ 
+```bash
+PORT=5001 python -m syllabuddy.app
+```
+ 
+Then go to **http://localhost:5001** in your browser.
 
+ 
+We use port 5001 because on newer Macs, AirPlay Receiver already uses port 5000, and you'll get a blank page or a 403 error. On Windows and Linux, port 5000 should work, so you can run `python -m syllabuddy.app` and go to http://localhost:5000.
+
+ 
+## Try the parser alone
+ 
+To see what Gemini extracts from a syllabus without opening the web app:
+ 
+```bash
+python scripts/parse_cli.py path/to/your_syllabus.pdf --year 2026 --no-save
+```
+ 
+`--no-save` prints the results without writing to the database. You can pass more than one PDF.
+ 
 ## Weekly email
-
+ 
+Fill in the `SMTP_` lines in `.env` first. For Gmail, use `smtp.gmail.com`, port `587`, and an App Password (not your regular password).
+ 
 ```bash
 python scripts/send_weekly.py --dry-run     # print it
 python scripts/send_weekly.py               # send it
 ```
-Schedule it for Sunday morning with cron: `0 8 * * 0 cd /path/to/syllabuddy && python scripts/send_weekly.py`
-(the Weekly email page also has a "Send test email" button). The student's address and the on/off switch live on that page.
-
+ 
+The Weekly email page in the app also has a "Send test email" button. The student's address and the on/off switch are on that page too.
+ 
+To send it every Sunday morning, schedule it with cron:
+ 
+```
+0 8 * * 0 cd /path/to/syllabuddy && python scripts/send_weekly.py
+```
+ 
 ## Layout
-
+ 
 | File | Role |
 |---|---|
 | `syllabuddy/schemas.py` | Pydantic models = Gemini's response schema + validation/cleanup |
@@ -46,12 +96,13 @@ Schedule it for Sunday morning with cron: `0 8 * * 0 cd /path/to/syllabuddy && p
 | `syllabuddy/ics.py` | Calendar export |
 | `syllabuddy/emailer.py` | Weekly digest + SMTP |
 | `syllabuddy/app.py` | Flask API |
-| `syllabuddy/templates/index.html` | Crayon-style single-page front end (Overview, Assignments, Calendar, My classes, Attendance, Weekly email). Colors/fonts are CSS variables at the top of the file. |
+| `syllabuddy/templates/index.html` | Single-page front end (Overview, Assignments, Calendar, My classes, Attendance, Weekly email). Colors/fonts are CSS variables at the top of the file. |
 | `tests/` | Offline tests with a fake Gemini backend (`pytest`) |
-
+ 
 ## Known limits
-
-- As is, Syllabuddy is a single user per database (no logins). To expand this product to support multiple students, we would need to host the app, add accounts and logins, and add a `user_id` column.
-- As is, class meeting times use floating times (meaning no timezones), so they would land at the same clock time in any calendar.
-- As is, syllabus dates that only list the week number and no date are left blank for the student to fill in.
-- As is, the weekly email needs something to run the script on a schedule while your computer is on.
+ 
+- Syllabuddy is a single user per database (no logins). To support multiple students, we would need to host the app, add accounts and logins, and add a `user_id` column.
+- Class meeting times use floating times (no timezones), so they land at the same clock time in any calendar.
+- Syllabus dates that only list a week number and no date are left blank for the student to fill in.
+- The weekly email needs something to run the script on a schedule while your computer is on.
+ 
