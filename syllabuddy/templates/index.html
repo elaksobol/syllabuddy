@@ -372,7 +372,7 @@ textarea.field{width:100%;min-height:170px;resize:vertical}
 <div class="modal-backdrop" id="uploadModal"><div class="modal"><h3>Add a syllabus</h3>
   <p class="subtle" style="margin-top:-6px">Upload a PDF and Gemini will pull out your assignments, dates, attendance policy and professor info. This takes about 20 seconds.</p>
   <div class="form-grid"><div class="form-field full"><label>Syllabus PDF</label><input class="field" type="file" id="pdf" accept="application/pdf"></div>
-  <div class="form-field"><label>Semester year</label><input class="field" type="number" id="year"></div></div>
+  <div class="form-field"><label>Semester</label><select id="year"></select></div>
   <div class="modal-actions"><span class="subtle" id="uploadStatus" style="margin-right:auto"></span><button class="btn ghost" data-close>Cancel</button><button class="btn" id="uploadBtn">Read syllabus</button></div></div></div>
 
 <div class="modal-backdrop" id="fcModal"><div class="modal"><h3 id="fcTitle">Flashcards</h3>
@@ -541,7 +541,14 @@ $("addTaskBtn").onclick = async () => {
 };
 
 /* ---------- syllabus upload ---------- */
-$("year").value = new Date().getFullYear();
+const thisYear = new Date().getFullYear();
+const terms = [];
+for (let y = thisYear - 1; y <= thisYear + 2; y++) {
+  terms.push({ label: `Spring ${y}`, year: y }, { label: `Fall ${y}`, year: y });
+}
+$("year").innerHTML = terms.map(t => `<option value="${t.year}">${t.label}</option>`).join("");
+const currentTerm = `${new Date().getMonth() >= 7 ? "Fall" : "Spring"} ${thisYear}`;
+$("year").selectedIndex = terms.findIndex(t => t.label === currentTerm);
 $("uploadBtn").onclick = async () => {
   const f = $("pdf").files[0]; if (!f) return toast("Choose a PDF first.");
   const fd = new FormData(); fd.append("pdf", f); fd.append("year", $("year").value);
