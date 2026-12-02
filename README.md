@@ -51,7 +51,7 @@ Schedule it for Sunday morning with cron: `0 8 * * 0 cd /path/to/syllabuddy && p
 
 ## Known limits
 
-- Single user per database (no logins). For multiple students you'd add accounts and a `user_id` column.
-- Class meeting times use "floating" times (no timezone), so they land at the same clock time in any calendar.
-- Syllabus dates that say only "Week 5" are left blank for the student to fill in.
-- The weekly email needs something to run the script on a schedule while your computer is on.
+- As is, Syllabuddy is a single user per database (no logins). To expand this product to support multiple students, we would need to host the app, add accounts and logins, and add a `user_id` column.
+- As is, class meeting times use floating times (meaning no timezones), so they would land at the same clock time in any calendar.
+- As is, syllabus dates that only list the week number and no date are left blank for the student to fill in.
+- As is, the weekly email needs something to run the script on a schedule while your computer is on.
