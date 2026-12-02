@@ -87,19 +87,21 @@ To send it every Sunday morning, schedule it with cron:
  
 ## Layout
  
-| File | Role |
+| File | What it does |
 |---|---|
-| `syllabuddy/schemas.py` | Pydantic models = Gemini's response schema + validation/cleanup |
-| `syllabuddy/gemini_client.py` | Gemini calls (syllabus parsing, flashcards), retries with backoff |
-| `syllabuddy/db.py` | SQLite storage |
-| `syllabuddy/attendance.py` | Missed classes vs. policy |
-| `syllabuddy/ics.py` | Calendar export |
-| `syllabuddy/emailer.py` | Weekly digest + SMTP |
-| `syllabuddy/app.py` | Flask API |
-| `syllabuddy/templates/index.html` | Single-page front end (Overview, Assignments, Calendar, My classes, Attendance, Weekly email). Colors/fonts are CSS variables at the top of the file. |
-| `tests/` | Offline tests with a fake Gemini backend (`pytest`) |
+| `syllabuddy/schemas.py` | Defines the structure Gemini's response has to follow, and checks and cleans up the extracted data before it is saved. |
+| `syllabuddy/gemini_client.py` | Sends syllabi and notes to Gemini to get back extracted course info and flashcards, and retries if a request fails. |
+| `syllabuddy/db.py` | Stores the courses, assignments, attendance counts and settings in a local SQLite database. |
+| `syllabuddy/attendance.py` | Compares the classes a student has missed against each syllabus's attendance policy to show how it affects their grade. |
+| `syllabuddy/ics.py` | Builds the `.ics` calendar file that can be imported into Google Calendar. |
+| `syllabuddy/emailer.py` | Writes the weekly email with the week's deadlines and sends it through SMTP. |
+| `syllabuddy/app.py` | Runs the Flask server that connects the front end to everything else. |
+| `syllabuddy/templates/index.html` | Contains the whole front end, including the Overview, Assignments, Calendar, My classes, Attendance and Weekly email pages. Colors and fonts are CSS variables at the top of the file. |
+| `scripts/parse_cli.py` | Runs the syllabus parser from the terminal on one or more PDFs, without opening the web app. |
+| `scripts/send_weekly.py` | Sends the weekly email from the terminal, so it can be scheduled with cron. |
+| `tests/` | Holds the automated tests, which run offline with a fake Gemini backend (`pytest`). |
  
-## Known limits
+## Known limitations and possible future improvements
  
 - Syllabuddy is a single user per database (no logins). To support multiple students, we would need to host the app, add accounts and logins, and add a `user_id` column.
 - Class meeting times use floating times (no timezones), so they land at the same clock time in any calendar.
