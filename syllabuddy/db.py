@@ -82,7 +82,9 @@ def save_extraction(conn, ex: SyllabusExtraction, source_file: str | None = None
     c, a = ex.course, ex.attendance
     existing = None
     if c.course_code:
-        existing = conn.execute("SELECT id FROM courses WHERE code = ?", (c.course_code,)).fetchone()
+        existing = conn.execute(
+    "SELECT id FROM courses WHERE code = ? AND lower(COALESCE(name, '')) = lower(?)",
+    (c.course_code, c.course_name or "")).fetchone()
     values = (c.course_code, c.course_name, c.professor_name, c.professor_email, c.ta_info,
               c.classroom, c.office_hours, ",".join(c.meeting_days), c.meeting_start, c.meeting_end,
               a.summary, a.max_absences_allowed, a.penalty_percent_per_absence,
