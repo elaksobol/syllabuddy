@@ -13,6 +13,15 @@ Upload your course syllabi (PDF). Gemini extracts the assignments, dates, attend
 - Python 3.10 or newer (check with `python --version`)
 - A Gemini API key (it has to be a Google Gemini key, not OpenAI or Anthropic)
 - A terminal
+
+### Getting a Gemini API key
+ 
+1. Go to [Google AI Studio](https://aistudio.google.com/apikey) and sign in with a Google account.
+2. Open the **API keys** page and click **Create API key**. If it asks you to pick a project, choose the default one or create a new one.
+3. Copy the key and save it somewhere safe. You'll paste it into `.env` during setup.
+Don't share your key or commit it to GitHub. `.env` is already in `.gitignore`, so it stays on your computer.
+ 
+
 ## Setup
  
 Run these from inside the `syllabuddy` folder (the one that contains `pyproject.toml`).
@@ -71,6 +80,16 @@ python scripts/parse_cli.py path/to/your_syllabus.pdf --year 2026 --no-save
 ## Weekly email
  
 Fill in the `SMTP_` lines in `.env` first. For Gmail, use `smtp.gmail.com`, port `587`, and an App Password (not your regular password).
+
+### Making a Gmail App Password
+ 
+1. Turn on 2-Step Verification for your Google account if it isn't already on (Google Account > Security > 2-Step Verification). App passwords don't show up without it.
+2. Go to [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) and sign in if asked.
+3. Type a name you'll recognize, like `Syllabuddy`, and click **Create**.
+4. Google shows a 16-character password. Copy it now, because you can't view it again later. Paste it into `.env` as `SMTP_PASSWORD`, without the spaces.
+Set `SMTP_USER` to your Gmail address, and `SMTP_FROM` to something like `Syllabuddy <you@gmail.com>`.
+ 
+If the App passwords page isn't available, it's usually because the account is a school or work account, or because 2-Step Verification is set up with only security keys. Use a personal Gmail account instead. Changing your Google password also deletes your app passwords, so you'd need to make a new one.
  
 ```bash
 python scripts/send_weekly.py --dry-run     # print it
@@ -107,4 +126,5 @@ To send it every Sunday morning, schedule it with cron:
 - Class meeting times use floating times (no timezones), so they land at the same clock time in any calendar.
 - Syllabus dates that only list a week number and no date are left blank for the student to fill in.
 - The weekly email needs something to run the script on a schedule while your computer is on.
+- As is, if you export your assignment tracker into your Google Calendar using an `.ics` calendar file, any changes will not by synchronized across platforms (e.g. changes in the Syllabuddy assignment tracker will change the Syllabuddy calendar tab but not the Google Calendar events)
  
